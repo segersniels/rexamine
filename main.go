@@ -4,6 +4,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"errors"
@@ -119,7 +120,8 @@ func run() int {
 	var sender agent.Sender = agent.Clipboard{}
 	var turns <-chan agent.TurnEvent
 	if *agentPane != "" {
-		pane := agent.RexPane{Session: os.Getenv("REX_SESSION"), Block: *agentPane}
+		// Newer Rex versions do not set REX_SESSION. A block ID also names the session that holds the block.
+		pane := agent.RexPane{Session: cmp.Or(os.Getenv("REX_SESSION"), *agentPane), Block: *agentPane}
 		sender = pane
 
 		// A pull request also watches, because it can switch to the local changes. Without Rex events, the

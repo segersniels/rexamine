@@ -1778,7 +1778,8 @@ func startEditor(ed editor.Editor, root, path string, line int) tea.Cmd {
 		}
 	}
 
-	if session := os.Getenv("REX_SESSION"); session != "" {
+	// Newer Rex versions set only REX_BLOCK in a pane. A block ID also names the session that holds the block.
+	if session := cmp.Or(os.Getenv("REX_SESSION"), os.Getenv("REX_BLOCK")); session != "" {
 		return func() tea.Msg {
 			rexArgs := append([]string{"run", "-s", session, "-c", root, "--"}, args...)
 			if out, err := exec.Command("rex", rexArgs...).CombinedOutput(); err != nil {
